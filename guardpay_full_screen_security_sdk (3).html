@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuardPay - Ekstensi Keamanan Financial & Cyber</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Real QR Code Decoder Library -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070B14',
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                        },
+                        emerald: {
+                            400: '#34D399',
+                            500: '#10B981',
+                            600: '#059669',
+                        },
+                        crimson: {
+                            400: '#F87171',
+                            500: '#EF4444',
+                            600: '#DC2626',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0F172A;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gold-banner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(180, 83, 9, 0.45) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+        }
+        .shield-glow-active {
+            box-shadow: 0 0 35px rgba(16, 185, 129, 0.35);
+        }
+        .shield-glow-inactive {
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.35);
+        }
+        .gold-shield-glow {
+            box-shadow: 0 0 45px rgba(245, 158, 11, 0.45);
+        }
+        @keyframes scanLaser {
+            0% { top: 10%; }
+            50% { top: 88%; }
+            100% { top: 10%; }
+        }
+        .laser-line {
+            animation: scanLaser 2.6s ease-in-out infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-navy-900 text-slate-100 antialiased selection:bg-emerald-500 selection:text-navy-950">
+
+    <!-- Top Application Header -->
+    <header class="sticky top-0 z-30 bg-navy-900/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div id="header-logo-box" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-navy-950 shadow-lg shadow-emerald-500/20 transition-all">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-lg font-extrabold tracking-tight text-white">GuardPay</h1>
+                        <span id="sdk-status-badge" class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            SECURITY SDK
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] text-slate-400">Proteksi Transaksi Real-Time Terintegrasi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="showToast('Semua sistem pertahanan siber & database anti-scam telah diperbarui.', 'success')" class="relative w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 flex items-center justify-center text-slate-300 transition">
+                    <i class="fa-regular fa-bell text-base"></i>
+                    <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-crimson-500 ring-2 ring-navy-900"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-28">
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: BERANDA (DASHBOARD SECURITY HUB)                        -->
+        <!-- ============================================================== -->
+        <section id="tab-beranda" class="space-y-4">
+
+            <!-- Upgrade to GuardPay Pro Banner (Changes when Pro is active) -->
+            <div id="pro-promo-banner" onclick="openProUpgradeFlow()" class="gold-banner rounded-3xl p-4 sm:p-5 cursor-pointer hover:brightness-110 transition-all relative overflow-hidden group shadow-lg shadow-amber-950/30">
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-400/15 blur-xl group-hover:scale-125 transition-transform"></div>
+                <div class="flex items-center justify-between gap-3 relative z-10">
+                    <div class="flex items-center space-x-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-navy-950 shrink-0 shadow-md">
+                            <i class="fa-solid fa-crown text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-1.5">
+                                <h2 class="text-sm sm:text-base font-extrabold text-amber-300">Upgrade ke GuardPay Pro!</h2>
+                            </div>
+                            <p class="text-xs text-amber-100/90 mt-0.5 leading-relaxed">
+                                Dapatkan Jaminan Ganti Rugi jika Anda Terkena Penipuan / Scam
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 group-hover:translate-x-1 transition-transform">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Pro Status Banner (Hidden until upgraded) -->
+            <div id="pro-active-banner" onclick="openProSuccessPreview()" class="hidden rounded-3xl p-4 bg-gradient-to-r from-amber-500/20 via-amber-600/15 to-slate-800/80 border border-amber-400/50 cursor-pointer transition hover:border-amber-400">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 shadow-md">
+                            <i class="fa-solid fa-shield-heart text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm font-extrabold text-amber-300">GuardPay Pro Aktif</span>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-400 text-navy-950 rounded-full">ASURANSI S.D RP 5 JT</span>
+                            </div>
+                            <p id="pro-banner-expiry" class="text-xs text-slate-300 mt-0.5">Perlindungan aktif s.d 26 Des 2026</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-amber-300 text-xs"></i>
+                </div>
+            </div>
+
+            <!-- System Shield Toggle Card -->
+            <div id="shield-card" class="glass-card rounded-3xl p-5 border border-emerald-500/30 transition-all">
+                <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center space-x-4">
+                        <div id="shield-icon-wrapper" class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shield-glow-active transition-all shrink-0">
+                            <i id="shield-main-icon" class="fa-solid fa-shield-halved text-3xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span id="shield-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span id="shield-status-label" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Sistem Terlindungi</span>
+                            </div>
+                            <h3 id="shield-headline" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Perisai Keamanan AI Aktif</h3>
+                            <p id="shield-subtext" class="text-xs text-slate-400 mt-0.5">Memblokir otomatis transfer mencurigakan & QRIS palsu.</p>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Switch -->
+                    <button id="shield-toggle-btn" onclick="toggleSystemShield()" aria-label="Pengalih Status Perisai" class="w-14 h-8 rounded-full bg-emerald-500 p-1 transition-colors duration-300 flex items-center shrink-0 focus:outline-none">
+                        <span id="shield-toggle-knob" class="w-6 h-6 rounded-full bg-white shadow-md transform translate-x-6 transition-transform duration-300"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="switchTab('qris')" class="w-full py-4 px-5 rounded-3xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center space-x-3">
+                    <i class="fa-solid fa-qrcode text-xl"></i>
+                    <span>Pindai QRIS Aman</span>
+                </button>
+
+                <button onclick="switchTab('cek')" class="w-full py-4 px-5 rounded-3xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-white font-bold text-sm sm:text-base transition flex items-center justify-center space-x-3">
+                    <i class="fa-solid fa-magnifying-glass text-emerald-400"></i>
+                    <span>Cek Nomor / Rekening</span>
+                </button>
+            </div>
+
+            <!-- Prominent Crimson Red Fraud Warning Card (Clickable for Community Reviews Modal) -->
+            <div onclick="openCommunityReviewsModal()" class="rounded-3xl p-5 bg-gradient-to-br from-crimson-600/35 via-crimson-900/40 to-slate-900/90 border border-crimson-500/50 cursor-pointer hover:border-crimson-400 transition-all shadow-lg shadow-crimson-950/40 group">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center space-x-3.5">
+                        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-crimson-500/20 border border-crimson-500/50 flex items-center justify-center text-crimson-400 shrink-0">
+                            <i class="fa-solid fa-user-secret text-2xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-crimson-500 text-white">
+                                    PERINGATAN MERAH
+                                </span>
+                                <span class="text-[11px] text-crimson-300 font-semibold">Tren Modus Tinggi</span>
+                            </div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">Waspada Penipuan!</h3>
+                            <p class="text-xs sm:text-sm text-crimson-200 font-medium">Penipuan Tiket Online & Rekening Palsu</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-crimson-300 bg-crimson-500/20 px-2.5 py-1 rounded-full border border-crimson-500/30 group-hover:bg-crimson-500 group-hover:text-white transition shrink-0">
+                        Lihat Ulasan <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[10px]"></i>
+                    </span>
+                </div>
+
+                <!-- Risk Score Meter -->
+                <div class="mt-4 pt-3.5 border-t border-crimson-500/25">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                        <span class="text-crimson-300"><i class="fa-solid fa-gauge-high mr-1"></i> 98% Risiko Tinggi</span>
+                        <span class="text-white bg-crimson-500/30 px-2.5 py-0.5 rounded-full border border-crimson-400/30">
+                            1,420+ Laporan Komunitas
+                        </span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-950/80 rounded-full overflow-hidden p-0.5 border border-crimson-500/30">
+                        <div class="h-full bg-gradient-to-r from-amber-500 via-crimson-500 to-crimson-400 rounded-full" style="width: 98%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-2 flex items-center justify-between">
+                        <span>Ketuk kartu ini untuk membaca kronologi & ulasan para pelapor</span>
+                        <i class="fa-solid fa-chevron-right text-crimson-400"></i>
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: CEK NOMOR & REKENING (TAMPILAN REALISTIS TANPA TEKS ATURAN) -->
+        <!-- ============================================================== -->
+        <section id="tab-cek" class="hidden space-y-4">
+            <div class="glass-card rounded-3xl p-5 space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Cek Rekening & Nomor Telepon</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Verifikasi keamanan tujuan transfer atau kontak sebelum bertransaksi.</p>
+                </div>
+
+                <!-- Sub-tab Switcher -->
+                <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-950/90 rounded-2xl border border-slate-800">
+                    <button id="subtab-rekening-btn" onclick="setLookupMode('rekening')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-navy-950 transition">
+                        <i class="fa-solid fa-building-columns mr-1.5"></i>Cek Rekening Bank
+                    </button>
+                    <button id="subtab-telepon-btn" onclick="setLookupMode('telepon')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">
+                        <i class="fa-solid fa-phone mr-1.5"></i>Telepon / e-Wallet
+                    </button>
+                </div>
+
+                <!-- Clean Bank Dropdown (No rule hints displayed) -->
+                <div id="bank-selector-wrapper" class="space-y-1.5">
+                    <label for="lookup-bank-select" class="text-xs font-bold text-slate-300">Pilih Bank Tujuan:</label>
+                    <select id="lookup-bank-select" class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <option value="BCA">Bank BCA</option>
+                        <option value="BRI">Bank BRI</option>
+                        <option value="Mandiri">Bank Mandiri</option>
+                        <option value="BNI">Bank BNI</option>
+                    </select>
+                </div>
+
+                <!-- Clean Phone / e-Wallet Dropdown (No rule hints displayed) -->
+                <div id="phone-selector-wrapper" class="hidden space-y-1.5">
+                    <label for="lookup-phone-select" class="text-xs font-bold text-slate-300">Pilih Provider / e-Wallet:</label>
+                    <select id="lookup-phone-select" class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        <option value="Nomor HP / WhatsApp">Nomor HP / WhatsApp</option>
+                        <option value="GoPay">GoPay</option>
+                        <option value="OVO">OVO</option>
+                        <option value="DANA">DANA</option>
+                        <option value="ShopeePay">ShopeePay</option>
+                    </select>
+                </div>
+
+                <!-- Clean Number Input -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label id="lookup-input-label" for="lookup-number-input" class="text-xs font-bold text-slate-300">Masukkan Nomor Rekening:</label>
+                        <span id="lookup-digit-badge" class="text-[11px] font-mono text-slate-400 bg-slate-950 px-2.5 py-0.5 rounded-full border border-slate-800">0 digit</span>
+                    </div>
+                    <div class="relative">
+                        <input type="text" inputmode="numeric" id="lookup-number-input" oninput="onLookupInputChange()" onkeydown="if(event.key==='Enter') runNumberVerification()" placeholder="Masukkan nomor rekening tujuan..." class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl pl-4 pr-11 py-3.5 text-sm sm:text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                        <button id="lookup-clear-btn" onclick="clearLookupField()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400">
+                        <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Sistem AI akan mencocokkan nomor tujuan dengan database keamanan nasional.
+                    </p>
+                </div>
+
+                <button onclick="runNumberVerification()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Periksa Sekarang</span>
+                </button>
+            </div>
+
+            <!-- Lookup Result Container -->
+            <div id="lookup-result-area" class="hidden space-y-3">
+                <!-- Safe Result Card -->
+                <div id="lookup-valid-card" class="hidden rounded-3xl p-5 bg-gradient-to-br from-emerald-600/25 via-emerald-950/60 to-slate-900 border border-emerald-500/50 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-circle-check text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-emerald-500 text-navy-950">
+                                    REKENING / NOMOR VALID & AMAN
+                                </span>
+                                <h3 id="valid-result-number" class="text-base sm:text-lg font-mono font-extrabold text-white mt-1">8829102934</h3>
+                                <p id="valid-result-provider" class="text-xs text-emerald-300 font-semibold">Bank BCA • Terverifikasi Sistem Perbankan</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-slate-400 block">Skor Keamanan</span>
+                            <span class="text-lg font-extrabold text-emerald-400">98/100</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/60 rounded-2xl p-3.5 border border-emerald-500/20 grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">Status Database</span>
+                            <span class="text-emerald-400 font-bold"><i class="fa-solid fa-check mr-1"></i>Bersih (0 Laporan)</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">Validasi Identitas</span>
+                            <span class="text-white font-bold"><i class="fa-solid fa-building-shield text-emerald-400 mr-1"></i>Terdaftar Resmi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fraud Result Card -->
+                <div id="lookup-fraud-card" class="hidden rounded-3xl p-5 bg-gradient-to-br from-crimson-600/30 via-crimson-950/70 to-slate-900 border border-crimson-500/60 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-crimson-500/20 border border-crimson-500/50 flex items-center justify-center text-crimson-400 shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                            </div>
+                            <div>
+                                <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-crimson-500 text-white">
+                                    TERINDIKASI PENIPUAN (RISIKO TINGGI)
+                                </span>
+                                <h3 id="fraud-result-number" class="text-base sm:text-lg font-mono font-extrabold text-white mt-1">12345</h3>
+                                <p id="fraud-result-provider" class="text-xs text-crimson-300 font-semibold">Bank BCA • Daftar Hitam Komunitas</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-slate-400 block">Skor Risiko</span>
+                            <span class="text-lg font-extrabold text-crimson-400">96/100</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/70 rounded-2xl p-3.5 border border-crimson-500/30 space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">Laporan Komunitas:</span>
+                            <span class="text-crimson-300 font-extrabold">47 Laporan Aktif</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-crimson-400 mr-1"></i> Nomor tujuan tidak valid atau terdeteksi dalam pola rekayasa transaksi penipuan. Disarankan membatalkan transaksi.
+                        </p>
+                    </div>
+
+                    <button onclick="jumpToReportWithNumber()" class="w-full py-3.5 rounded-2xl bg-crimson-500 hover:bg-crimson-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-crimson-500/25 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span>Buat Pengaduan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: PINDAI QRIS AMAN (KAMERA NYATA + LOKASI MERCHANT)       -->
+        <!-- ============================================================== -->
+        <section id="tab-qris" class="hidden space-y-4">
+            <div class="glass-card rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Inspeksi Keaslian QRIS</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Pindai atau unggah foto QRIS untuk memverifikasi keaslian pedagang & lokasi GPS.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400">
+                        AI SCANNER
+                    </span>
+                </div>
+
+                <!-- Live Camera / Image Preview Viewport -->
+                <div class="relative w-full h-64 sm:h-72 rounded-3xl bg-slate-950 border-2 border-slate-800 overflow-hidden flex items-center justify-center">
+                    <video id="qris-video" class="hidden w-full h-full object-cover" autoplay playsinline muted></video>
+                    <img id="qris-uploaded-preview" class="hidden w-full h-full object-contain bg-slate-950" alt="Pratinjau QRIS">
+                    <canvas id="qris-scan-canvas" class="hidden"></canvas>
+
+                    <!-- Idle Camera Placeholder -->
+                    <div id="qris-camera-placeholder" class="text-center p-5 space-y-2.5 z-10">
+                        <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-3xl mx-auto">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-white">Kamera Pemindai Siap</p>
+                        <p class="text-[11px] text-slate-400 max-w-xs mx-auto">Nyalakan kamera untuk memfoto langsung atau pilih gambar QRIS dari galeri perangkat.</p>
+                    </div>
+
+                    <!-- Viewfinder Brackets & Laser -->
+                    <div class="pointer-events-none absolute inset-6 border border-emerald-500/20 rounded-2xl">
+                        <span class="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg"></span>
+                        <span class="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg"></span>
+                        <span class="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg"></span>
+                        <span class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-lg"></span>
+                        <div id="qris-laser" class="hidden laser-line absolute left-2 right-2 h-0.5 bg-emerald-400 shadow-[0_0_12px_#10B981]"></div>
+                    </div>
+                </div>
+
+                <!-- Camera & Gallery Controls -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button id="toggle-camera-btn" onclick="toggleQrisCamera()" class="py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-xs sm:text-sm transition flex items-center justify-center space-x-2 shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-video"></i>
+                        <span id="toggle-camera-label">Nyalakan Kamera</span>
+                    </button>
+
+                    <label class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center space-x-2 cursor-pointer">
+                        <i class="fa-solid fa-image text-emerald-400"></i>
+                        <span>Unggah Foto QRIS / Barcode</span>
+                        <input type="file" id="qris-file-input" accept="image/*" onchange="handleQrisFileUpload(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- Capture Button when Live Camera is Running -->
+                <button id="capture-frame-btn" onclick="captureAndAnalyzeCameraFrame()" class="hidden w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-extrabold text-sm transition flex items-center justify-center space-x-2 shadow-lg">
+                    <i class="fa-solid fa-camera-retro"></i>
+                    <span>Ambil Foto & Pindai Sekarang</span>
+                </button>
+            </div>
+
+            <!-- QRIS Verification Result Card (Default shows Verified Merchant, updates dynamically upon scan) -->
+            <div id="qris-result-card" class="glass-card rounded-3xl p-5 border border-emerald-500/40 space-y-4">
+                <!-- Merchant Authenticity Badge -->
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center space-x-3">
+                        <div id="qris-merchant-icon-box" class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                            <i id="qris-merchant-icon" class="fa-solid fa-store text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-1.5 flex-wrap gap-y-1">
+                                <span id="qris-auth-badge" class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    <i class="fa-solid fa-circle-check mr-1"></i>Pedagang Terverifikasi / Verified Merchant
+                                </span>
+                            </div>
+                            <h3 id="qris-merchant-name" class="text-base sm:text-lg font-extrabold text-white mt-1">Toko Sembako Jaya</h3>
+                            <p id="qris-merchant-nmid" class="text-xs font-mono text-slate-400">NMID: ID1022189920192</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Merchant Physical Location & Mini GPS Map -->
+                <div id="qris-location-box" class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-3">
+                    <div class="flex items-start space-x-2.5">
+                        <i class="fa-solid fa-location-dot text-emerald-400 mt-0.5"></i>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Lokasi Fisik Merchant</span>
+                                <span id="qris-gps-badge" class="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                                    Jarak 5m dari lokasi Anda
+                                </span>
+                            </div>
+                            <p id="qris-merchant-address" class="text-xs sm:text-sm font-semibold text-white mt-0.5">
+                                Jl. Slamet Riyadi No. 142, Surakarta, Jawa Tengah
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Visual Mini GPS Map -->
+                    <div class="relative h-24 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center">
+                        <!-- Stylized Map Grid -->
+                        <svg class="w-full h-full opacity-35" viewBox="0 0 400 120" fill="none">
+                            <path d="M0 30H400M0 75H400M0 105H400M60 0V120M160 0V120M280 0V120M350 0V120" stroke="#334155" stroke-width="2"/>
+                            <path d="M0 60Q140 45 220 65T400 50" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="qris-map-ping" class="w-8 h-8 rounded-full bg-emerald-500/25 flex items-center justify-center animate-ping absolute"></span>
+                            <div id="qris-map-marker" class="relative z-10 w-8 h-8 rounded-full bg-emerald-500 text-navy-950 flex items-center justify-center shadow-lg">
+                                <i class="fa-solid fa-shop text-xs"></i>
+                            </div>
+                            <span id="qris-map-coord" class="mt-1 px-2 py-0.5 rounded bg-navy-950/90 text-[10px] font-mono text-slate-300 border border-slate-700">
+                                GPS: -7.5666, 110.8166 • Radius Cocok
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safe / Fraud Status Banner (Strictly NO Balance / Nominal) -->
+                <div id="qris-status-banner" class="bg-emerald-500/20 border border-emerald-500/40 rounded-2xl p-3.5 flex items-center space-x-3">
+                    <i id="qris-status-icon" class="fa-solid fa-shield-check text-emerald-400 text-2xl shrink-0"></i>
+                    <div>
+                        <h4 id="qris-status-title" class="font-extrabold text-emerald-300 text-xs sm:text-sm uppercase tracking-wide">AMAN UNTUK BERTRANSAKSI</h4>
+                        <p id="qris-status-desc" class="text-[11px] sm:text-xs text-slate-200 mt-0.5">Stiker QRIS sah, lokasi fisik sesuai, dan terdaftar tanpa manipulasi URL.</p>
+                    </div>
+                </div>
+
+                <!-- Report Fraudulent QR Button (Shown only on Fraud Detection) -->
+                <button id="qris-fraud-report-btn" onclick="jumpToReportWithCategory('Stiker QRIS Palsu')" class="hidden w-full py-3.5 rounded-2xl bg-crimson-500 hover:bg-crimson-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-crimson-500/25 transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>Buat Pengaduan</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: PUSAT PENGADUAN KOMUNITAS                               -->
+        <!-- ============================================================== -->
+        <section id="tab-pengaduan" class="hidden space-y-4">
+            <div class="glass-card rounded-3xl p-5 space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Pusat Pengaduan Penipuan</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Laporkan rekening, nomor telepon, atau stiker QRIS palsu untuk melindungi pengguna lain.</p>
+                </div>
+
+                <form onsubmit="submitFraudReport(event)" class="space-y-4">
+                    <!-- Category Selector with 5 Options including Custom -->
+                    <div class="space-y-1.5">
+                        <label for="report-category" class="text-xs font-bold text-slate-300">Kategori Modus Penipuan:</label>
+                        <select id="report-category" onchange="handleReportCategoryChange()" class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="Penipuan Tiket Online">Penipuan Tiket Online</option>
+                            <option value="Stiker QRIS Palsu">Stiker QRIS Palsu</option>
+                            <option value="Penipuan Jual Beli">Penipuan Jual Beli</option>
+                            <option value="Social Engineering">Social Engineering</option>
+                            <option value="Lainnya">Lainnya (Isi Sendiri)</option>
+                        </select>
+                    </div>
+
+                    <!-- Custom Category Input (Shown when 'Lainnya' is selected) -->
+                    <div id="custom-category-box" class="hidden space-y-1.5">
+                        <label for="custom-category-input" class="text-xs font-bold text-amber-300">Tulis Kategori Modus Penipuan:</label>
+                        <input type="text" id="custom-category-input" placeholder="Contoh: Penipuan Lowongan Kerja / Investasi Bodong..." class="w-full bg-slate-950/90 border border-amber-500/50 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <!-- Reported Account / Phone Number -->
+                    <div class="space-y-1.5">
+                        <label for="report-target-number" class="text-xs font-bold text-slate-300">Nomor Rekening / Telepon Terlapor:</label>
+                        <input type="text" id="report-target-number" required placeholder="Masukkan nomor rekening atau telepon pelaku..." class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl px-4 py-3 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- Chronology -->
+                    <div class="space-y-1.5">
+                        <label for="report-chronology" class="text-xs font-bold text-slate-300">Kronologi Kejadian:</label>
+                        <textarea id="report-chronology" rows="3" required placeholder="Ceritakan singkat kronologi kejadian atau modus yang digunakan pelaku..." class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+                    </div>
+
+                    <!-- Real Screenshot Evidence Upload -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-300">Unggah Bukti Tangkapan Layar (Chat / Struk):</label>
+                        <label class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-950/60 cursor-pointer transition">
+                            <div id="evidence-upload-prompt" class="text-center space-y-1">
+                                <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400"></i>
+                                <p class="text-xs font-bold text-white">Klik untuk memilih gambar bukti</p>
+                                <p class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP</p>
+                            </div>
+                            <img id="evidence-preview-img" class="hidden max-h-44 rounded-xl object-contain border border-slate-700" alt="Pratinjau Bukti">
+                            <input type="file" id="evidence-file-input" accept="image/*" onchange="previewEvidenceImage(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-crimson-500 hover:bg-crimson-600 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-crimson-500/25 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kirim Laporan Penipuan</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Live Community Reports Feed -->
+            <div class="glass-card rounded-3xl p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-white">Laporan Komunitas Terbaru</h3>
+                    <span id="community-report-count" class="text-[11px] font-bold text-crimson-300 bg-crimson-500/15 px-2.5 py-0.5 rounded-full border border-crimson-500/30">
+                        145 Laporan
+                    </span>
+                </div>
+                <div id="community-reports-list" class="space-y-2.5">
+                    <!-- Initial items rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom 4-Tab Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-navy-950/95 backdrop-blur-lg border-t border-slate-800/90">
+        <div class="max-w-2xl mx-auto grid grid-cols-4 px-2 py-2">
+            <button id="nav-beranda" onclick="switchTab('beranda')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-emerald-400 transition">
+                <i class="fa-solid fa-shield-halved text-lg"></i>
+                <span class="text-[11px] font-bold mt-1">Beranda</span>
+            </button>
+            <button id="nav-cek" onclick="switchTab('cek')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[11px] font-bold mt-1">Cek Nomor</span>
+            </button>
+            <button id="nav-qris" onclick="switchTab('qris')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                <i class="fa-solid fa-qrcode text-lg"></i>
+                <span class="text-[11px] font-bold mt-1">Pindai QRIS</span>
+            </button>
+            <button id="nav-pengaduan" onclick="switchTab('pengaduan')" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-slate-200 transition">
+                <i class="fa-solid fa-bullhorn text-lg"></i>
+                <span class="text-[11px] font-bold mt-1">Pengaduan</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MODAL: COMMUNITY REVIEWS FOR CRIMSON RED FRAUD CARD                -->
+    <!-- ================================================================== -->
+    <div id="community-modal" class="hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-navy-900 border border-crimson-500/40 rounded-3xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-crimson-950/30">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-crimson-400">Database Laporan Komunitas</span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">Detail Laporan & Ulasan Komunitas</h3>
+                </div>
+                <button onclick="closeCommunityReviewsModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-3 text-xs">
+                <div class="p-3.5 rounded-2xl bg-crimson-500/15 border border-crimson-500/30 space-y-1">
+                    <div class="flex items-center justify-between font-bold text-crimson-300">
+                        <span>Modus: Penipuan Tiket Online & Jastip</span>
+                        <span>98% Risiko Tinggi</span>
+                    </div>
+                    <p class="text-slate-300">Total 142+ laporan terverifikasi dari pengguna m-Banking dalam 7 hari terakhir.</p>
+                </div>
+
+                <!-- Reporter Reviews -->
+                <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/70 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white"><i class="fa-solid fa-circle-user text-crimson-400 mr-1.5"></i>Rizky A. • Pelapor #142</span>
+                        <span class="text-[10px] text-slate-400">12 menit lalu</span>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">"Pelaku menawarkan tiket konser harga miring lewat media sosial, lalu mengarahkan transfer ke rekening bank dengan digit tidak wajar. Untung langsung terblokir oleh GuardPay."</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/70 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white"><i class="fa-solid fa-circle-user text-crimson-400 mr-1.5"></i>Nadia P. • Pelapor #139</span>
+                        <span class="text-[10px] text-slate-400">1 jam lalu</span>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">"Modus minta DP dulu terus kirim barcode palsu. Setelah dicek di GuardPay ternyata masuk daftar hitam komunitas."</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/70 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white"><i class="fa-solid fa-circle-user text-crimson-400 mr-1.5"></i>Dimas W. • Pelapor #134</span>
+                        <span class="text-[10px] text-slate-400">3 jam lalu</span>
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">"Nomor WhatsApp mengaku admin refund tiket dan minta kode OTP. Jangan pernah dilayani!"</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 flex items-center gap-2.5">
+                <button onclick="closeCommunityReviewsModal(); jumpToReportWithCategory('Penipuan Tiket Online');" class="flex-1 py-3 rounded-2xl bg-crimson-500 hover:bg-crimson-600 text-white font-extrabold text-xs transition">
+                    <i class="fa-solid fa-bullhorn mr-1.5"></i>Tambah Laporan Baru
+                </button>
+                <button onclick="closeCommunityReviewsModal()" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- OVERLAY FULL-SCREEN: UPGRADE GUARDPAY PRO FLOW (STEPS 1, 2, 3)     -->
+    <!-- ================================================================== -->
+    <div id="pro-upgrade-overlay" class="hidden fixed inset-0 z-50 bg-navy-900 overflow-y-auto">
+        <div class="max-w-xl mx-auto min-h-screen flex flex-col px-4 py-5">
+
+            <!-- Overlay Top Bar -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <button id="pro-back-btn" onclick="handleProBackNavigation()" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-800 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <span id="pro-overlay-header-title" class="text-sm font-extrabold text-amber-300 tracking-wide uppercase">GuardPay Pro</span>
+                <button onclick="closeProUpgradeFlow()" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STEP 1: PILIH PAKET PRO & SETUJUI                          -->
+            <!-- ========================================================== -->
+            <div id="pro-step-1" class="flex-1 flex flex-col justify-between py-5 space-y-5">
+                <div class="space-y-5">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                            PERLINDUNGAN MAKSIMAL
+                        </span>
+                        <h2 class="text-2xl font-extrabold text-white mt-2">Tingkatkan Ke GuardPay Pro</h2>
+                        <p class="text-xs text-slate-400 mt-1">Perlindungan finansial menyeluruh dengan jaminan asuransi penipuan resmi.</p>
+                    </div>
+
+                    <!-- Premium Benefits Box -->
+                    <div class="rounded-3xl p-5 bg-gradient-to-br from-amber-500/20 via-amber-900/25 to-slate-900 border border-amber-400/35 space-y-3.5">
+                        <h3 class="text-sm font-extrabold text-amber-300">Manfaat premium</h3>
+                        <ul class="space-y-3 text-xs sm:text-sm text-slate-100">
+                            <li class="flex items-center space-x-3">
+                                <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Jaminan Ganti Rugi s.d <strong>Rp 5.000.000</strong></span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Proteksi Khusus Akun Bisnis/UMKM</span>
+                            </li>
+                            <li class="flex items-center space-x-3">
+                                <span class="w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </span>
+                                <span>Deteksi Keamanan Siber Tingkat Lanjut</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Package Selection Radios (5.000 / 25.000 / 40.000) -->
+                    <div class="space-y-2.5">
+                        <h3 class="text-sm font-extrabold text-white">Pilihan paket</h3>
+
+                        <!-- Paket 1 Bulan -->
+                        <div id="pkg-card-1" onclick="selectProPackage(1, 'Paket 1 Bulan', 5000, '30 Hari')" class="p-4 rounded-2xl bg-slate-800/80 border-2 border-amber-400 cursor-pointer flex items-center justify-between transition">
+                            <div class="flex items-center space-x-3">
+                                <div id="pkg-radio-1" class="w-5 h-5 rounded-full bg-amber-400 flex items-center justify-center text-navy-950">
+                                    <i class="fa-solid fa-check text-[10px]"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-extrabold text-white">Paket 1 Bulan — Rp 5.000</p>
+                                    <p class="text-[11px] text-slate-400">Perlindungan penuh selama 30 hari (Auto-Debit)</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-extrabold text-amber-300">Hemat</span>
+                        </div>
+
+                        <!-- Paket 6 Bulan -->
+                        <div id="pkg-card-6" onclick="selectProPackage(6, 'Paket 6 Bulan', 25000, '6 Bulan')" class="p-4 rounded-2xl bg-slate-800/50 border border-slate-700 cursor-pointer flex items-center justify-between transition hover:border-slate-500">
+                            <div class="flex items-center space-x-3">
+                                <div id="pkg-radio-6" class="w-5 h-5 rounded-full border-2 border-slate-500 flex items-center justify-center text-navy-950"></div>
+                                <div>
+                                    <p class="text-sm font-extrabold text-white">Paket 6 Bulan — Rp 25.000</p>
+                                    <p class="text-[11px] text-slate-400">Perlindungan aktif 6 bulan penuh</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Populer</span>
+                        </div>
+
+                        <!-- Paket 1 Tahun -->
+                        <div id="pkg-card-12" onclick="selectProPackage(12, 'Paket 1 Tahun', 40000, '1 Tahun')" class="p-4 rounded-2xl bg-slate-800/50 border border-slate-700 cursor-pointer flex items-center justify-between transition hover:border-slate-500">
+                            <div class="flex items-center space-x-3">
+                                <div id="pkg-radio-12" class="w-5 h-5 rounded-full border-2 border-slate-500 flex items-center justify-center text-navy-950"></div>
+                                <div>
+                                    <p class="text-sm font-extrabold text-white">Paket 1 Tahun — Rp 40.000</p>
+                                    <p class="text-[11px] text-slate-400">Perlindungan maksimal sepanjang tahun</p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-bold">Best Value</span>
+                        </div>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <label class="flex items-center space-x-3 p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+                        <input type="checkbox" id="pro-terms-checkbox" checked class="w-5 h-5 rounded accent-amber-400 cursor-pointer">
+                        <span class="text-xs text-slate-300">
+                            Saya menyetujui <strong class="text-amber-300">syarat & ketentuan</strong> asuransi mitra
+                        </span>
+                    </label>
+                </div>
+
+                <button onclick="proceedToPaymentMethods()" class="w-full py-4 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-xl shadow-amber-500/20 transition">
+                    Aktifkan & Bayar <span id="pro-pay-btn-amount">Rp 5.000</span>
+                </button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STEP 2: PILIH METODE PEMBAYARAN                            -->
+            <!-- ========================================================== -->
+            <div id="pro-step-2" class="hidden flex-1 flex flex-col justify-between py-5 space-y-5">
+                <div class="space-y-4">
+                    <h2 class="text-xl font-extrabold text-white">Metode Pembayaran</h2>
+
+                    <!-- Selected Package Summary -->
+                    <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 text-center">
+                        <p class="text-xs text-slate-400">GuardPay Pro</p>
+                        <p id="payment-summary-label" class="text-base font-extrabold text-white mt-0.5">Paket 1 Bulan — Rp 5.000</p>
+                    </div>
+
+                    <!-- 3 Payment Methods -->
+                    <div class="space-y-3">
+                        <!-- Method 1: Saldo Rekening Bank Saku -->
+                        <div id="method-card-saldo" onclick="selectPaymentMethod('saldo')" class="p-4 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500 cursor-pointer flex items-center justify-between transition">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                    <i class="fa-solid fa-wallet text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-extrabold text-white">Saldo Rekening Bank Saku (Auto-Debit)</p>
+                                    <p class="text-[11px] text-emerald-300">Instan menggunakan PIN m-Banking</p>
+                                </div>
+                            </div>
+                            <div id="method-check-saldo" class="w-6 h-6 rounded-full bg-emerald-500 text-navy-950 flex items-center justify-center">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                        </div>
+
+                        <!-- Method 2: Virtual Account -->
+                        <div id="method-card-va" onclick="selectPaymentMethod('va')" class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700 cursor-pointer flex items-center justify-between transition hover:border-slate-500">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-slate-700/70 text-slate-300 flex items-center justify-center">
+                                    <i class="fa-solid fa-building-columns text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-extrabold text-white">Virtual Account</p>
+                                    <p class="text-[11px] text-slate-400">Transfer via m-Banking, ATM, atau i-Banking</p>
+                                </div>
+                            </div>
+                            <div id="method-check-va" class="w-6 h-6 rounded-full border-2 border-slate-600 flex items-center justify-center"></div>
+                        </div>
+
+                        <!-- Method 3: E-Wallet / QRIS -->
+                        <div id="method-card-ewallet" onclick="selectPaymentMethod('ewallet')" class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700 cursor-pointer flex items-center justify-between transition hover:border-slate-500">
+                            <div class="flex items-center space-x-3.5">
+                                <div class="w-10 h-10 rounded-xl bg-slate-700/70 text-slate-300 flex items-center justify-center">
+                                    <i class="fa-solid fa-qrcode text-lg"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-extrabold text-white">E-Wallet / QRIS</p>
+                                    <p class="text-[11px] text-slate-400">ShopeePay, OVO, DANA, LinkAja, atau QRIS</p>
+                                </div>
+                            </div>
+                            <div id="method-check-ewallet" class="w-6 h-6 rounded-full border-2 border-slate-600 flex items-center justify-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="openSelectedPaymentExecution()" class="w-full py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition">
+                    Lanjutkan Pembayaran
+                </button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STEP 2A: SALDO REKENING BANK SAKU -> INPUT PIN             -->
+            <!-- ========================================================== -->
+            <div id="pro-step-2a-pin" class="hidden flex-1 flex flex-col justify-between py-5 space-y-5">
+                <div class="space-y-5 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto text-2xl">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Masukkan PIN Bank Saku</h2>
+                        <p class="text-xs text-slate-400 mt-1">Konfirmasi pembayaran GuardPay Pro sebesar <strong id="pin-nominal-text" class="text-emerald-400">Rp 5.000</strong></p>
+                    </div>
+
+                    <!-- 6-Digit PIN Dots -->
+                    <div class="flex items-center justify-center space-x-3 py-2">
+                        <span id="pin-dot-0" class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></span>
+                        <span id="pin-dot-1" class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></span>
+                        <span id="pin-dot-2" class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></span>
+                        <span id="pin-dot-3" class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></span>
+                        <span id="pin-dot-4" class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></span>
+                        <span id="pin-dot-5" class="w-4 h-4 rounded-full border-2 border-slate-600 transition-all"></span>
+                    </div>
+
+                    <!-- Interactive Numeric Keypad -->
+                    <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto pt-2">
+                        <button onclick="appendPinDigit('1')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">1</button>
+                        <button onclick="appendPinDigit('2')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">2</button>
+                        <button onclick="appendPinDigit('3')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">3</button>
+                        <button onclick="appendPinDigit('4')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">4</button>
+                        <button onclick="appendPinDigit('5')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">5</button>
+                        <button onclick="appendPinDigit('6')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">6</button>
+                        <button onclick="appendPinDigit('7')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">7</button>
+                        <button onclick="appendPinDigit('8')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">8</button>
+                        <button onclick="appendPinDigit('9')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">9</button>
+                        <button onclick="clearPinDigits()" class="py-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-400">Hapus</button>
+                        <button onclick="appendPinDigit('0')" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-lg font-extrabold text-white">0</button>
+                        <button onclick="backspacePinDigit()" class="py-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-base text-slate-300"><i class="fa-solid fa-delete-left"></i></button>
+                    </div>
+                </div>
+
+                <button id="pin-confirm-btn" onclick="completeProActivation()" disabled class="w-full py-4 rounded-full bg-slate-800 text-slate-500 font-extrabold text-sm transition">
+                    Konfirmasi PIN (6 Digit)
+                </button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STEP 2B: VIRTUAL ACCOUNT + PANDUAN PEMBAYARAN              -->
+            <!-- ========================================================== -->
+            <div id="pro-step-2b-va" class="hidden flex-1 flex flex-col justify-between py-5 space-y-5">
+                <div class="space-y-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Pembayaran Virtual Account</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Selesaikan transfer sebelum batas waktu berakhir.</p>
+                    </div>
+
+                    <!-- VA Number Card -->
+                    <div class="p-4 rounded-3xl bg-slate-800/80 border border-slate-700 space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Bank Saku Virtual Account</span>
+                            <span class="text-emerald-400 font-bold">Otomatis Terverifikasi</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+                            <span id="va-number-display" class="text-base sm:text-lg font-mono font-extrabold text-white tracking-wider">88081928374655</span>
+                            <button onclick="copyVaNumber()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-navy-950 text-xs font-extrabold transition">
+                                <i class="fa-regular fa-copy mr-1"></i>Salin
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 text-xs">
+                            <span class="text-slate-400">Total Pembayaran</span>
+                            <span id="va-nominal-display" class="text-base font-extrabold text-amber-300">Rp 5.000</span>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step VA Payment Instructions -->
+                    <div class="p-4 rounded-3xl bg-slate-950/80 border border-slate-800 space-y-3 text-xs">
+                        <h3 class="font-extrabold text-white text-sm">Cara Pembayaran Virtual Account</h3>
+
+                        <div class="space-y-1.5">
+                            <p class="font-bold text-emerald-400">1. Melalui Mobile Banking (m-Banking)</p>
+                            <ol class="list-decimal list-inside text-slate-300 space-y-1 pl-1">
+                                <li>Buka aplikasi m-Banking Anda dan pilih menu <strong>Transfer &gt; Virtual Account</strong>.</li>
+                                <li>Masukkan nomor Virtual Account <strong class="font-mono text-white">88081928374655</strong>.</li>
+                                <li>Pastikan nama tagihan <strong>GuardPay Pro</strong> dan nominal sesuai, lalu masukkan PIN.</li>
+                            </ol>
+                        </div>
+
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <p class="font-bold text-emerald-400">2. Melalui ATM / Internet Banking</p>
+                            <ol class="list-decimal list-inside text-slate-300 space-y-1 pl-1">
+                                <li>Pilih menu <strong>Transaksi Lainnya &gt; Pembayaran &gt; Virtual Account</strong>.</li>
+                                <li>Input nomor VA di atas dan konfirmasi pembayaran pada layar.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="completeProActivation()" class="w-full py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition">
+                    Konfirmasi Pembayaran
+                </button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STEP 2C: E-WALLET / QRIS SELECTION & EXECUTION             -->
+            <!-- ========================================================== -->
+            <div id="pro-step-2c-ewallet" class="hidden flex-1 flex flex-col justify-between py-5 space-y-5">
+                <div class="space-y-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-white">Pilih E-Wallet atau QRIS</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Pilih dompet digital atau kode QRIS instan untuk membayar.</p>
+                    </div>
+
+                    <!-- Provider Selector Pills -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <button id="ew-btn-ShopeePay" onclick="selectEwalletProvider('ShopeePay')" class="p-3 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500 text-xs font-extrabold text-white transition">ShopeePay</button>
+                        <button id="ew-btn-OVO" onclick="selectEwalletProvider('OVO')" class="p-3 rounded-2xl bg-slate-800/70 border border-slate-700 text-xs font-extrabold text-slate-300 transition">OVO</button>
+                        <button id="ew-btn-DANA" onclick="selectEwalletProvider('DANA')" class="p-3 rounded-2xl bg-slate-800/70 border border-slate-700 text-xs font-extrabold text-slate-300 transition">DANA</button>
+                        <button id="ew-btn-LinkAja" onclick="selectEwalletProvider('LinkAja')" class="p-3 rounded-2xl bg-slate-800/70 border border-slate-700 text-xs font-extrabold text-slate-300 transition">LinkAja</button>
+                        <button id="ew-btn-QRIS" onclick="selectEwalletProvider('QRIS')" class="col-span-2 sm:col-span-2 p-3 rounded-2xl bg-slate-800/70 border border-slate-700 text-xs font-extrabold text-amber-300 transition flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <span>QRIS (Semua Bank & E-Wallet)</span>
+                        </button>
+                    </div>
+
+                    <!-- View A: Standard E-Wallet Checkout (ShopeePay / OVO / DANA / LinkAja) -->
+                    <div id="ewallet-standard-panel" class="p-5 rounded-3xl bg-slate-800/80 border border-slate-700 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">Metode Pembayaran</span>
+                                <span id="ew-selected-name" class="text-base font-extrabold text-white">ShopeePay</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Akun Terhubung</span>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Merchant</span>
+                                <span class="font-bold text-white">GuardPay Security Indonesia</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Nomor Akun</span>
+                                <span class="font-mono font-bold text-slate-200">0812-8899-4410</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t border-slate-700/80 text-sm">
+                                <span class="font-bold text-slate-300">Total Tagihan</span>
+                                <span id="ew-nominal-display" class="font-extrabold text-amber-300">Rp 5.000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View B: Realistic QRIS Barcode Panel with Download -->
+                    <div id="ewallet-qris-panel" class="hidden p-5 rounded-3xl bg-white text-slate-900 space-y-3 text-center shadow-xl">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span class="font-black tracking-tight text-sm text-slate-900">QRIS</span>
+                            <span class="text-[10px] font-bold text-slate-500">NMID: ID1026008891234</span>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-800">GUARDPAY PRO INDONESIA</p>
+                            <p id="qris-pro-nominal-label" class="text-lg font-black text-emerald-600 mt-0.5">Rp 5.000</p>
+                        </div>
+
+                        <!-- High-Density Programmatic QRIS Canvas -->
+                        <div class="flex justify-center py-1">
+                            <canvas id="pro-qris-canvas" width="220" height="220" class="rounded-xl border border-slate-200 shadow-sm"></canvas>
+                        </div>
+
+                        <p class="text-[11px] text-slate-500">Pindai kode QRIS di atas melalui aplikasi m-Banking atau e-Wallet apa saja</p>
+
+                        <button onclick="downloadProQrisPng()" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download Barcode QRIS</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="ew-final-pay-btn" onclick="completeProActivation()" class="w-full py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition">
+                    Bayar Sekarang
+                </button>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- STEP 3: GUARDPAY PRO BERHASIL AKTIF (NO LOGS BELOW SHIELD)  -->
+            <!-- ========================================================== -->
+            <div id="pro-step-3-success" class="hidden flex-1 flex flex-col justify-between py-6 text-center">
+                <div class="space-y-5 my-auto">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>PRO ACTIVE</span>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                        Status: Terlindungi +<br>Asuransi (PRO)
+                    </h2>
+
+                    <!-- Glowing Golden Shield Card (Clean without log list below) -->
+                    <div class="rounded-3xl p-7 bg-gradient-to-b from-amber-500/25 via-amber-900/25 to-slate-900 border border-amber-400/45 max-w-sm mx-auto space-y-4">
+                        <div class="w-28 h-28 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 p-1 mx-auto gold-shield-glow flex items-center justify-center">
+                            <div class="w-full h-full rounded-[20px] bg-navy-950/40 flex items-center justify-center text-amber-200">
+                                <i class="fa-solid fa-shield-halved text-6xl drop-shadow"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-base font-extrabold text-amber-300">Asuransi Aktif</p>
+                            <p id="pro-success-validity" class="text-xs sm:text-sm text-amber-100/90 mt-0.5">Perlindungan Berlaku 30 Hari • Jaminan s.d Rp 5.000.000</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Replaced bottom section directly with Kembali ke Beranda button -->
+                <button onclick="finishProAndReturnHome()" class="w-full py-4 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-navy-950 font-extrabold text-sm sm:text-base shadow-xl shadow-amber-500/25 transition mt-6">
+                    Kembali ke Beranda
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-2xl bg-slate-900/95 border border-emerald-500/40 text-xs sm:text-sm font-semibold text-white shadow-2xl flex items-center space-x-2.5">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message">Notifikasi sistem</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // APPLICATION STATE
+        // =========================================================================
+        let isShieldActive = true;
+        let isProSubscribed = false;
+        let selectedPackage = { months: 1, name: 'Paket 1 Bulan', price: 5000, durationText: '30 Hari' };
+        let selectedPayMethod = 'saldo';
+        let selectedEwallet = 'ShopeePay';
+        let pinCode = '';
+        let lookupMode = 'rekening';
+        let lastCheckedNumber = '';
+        let cameraStream = null;
+
+        const initialReports = [
+            {
+                category: 'Penipuan Tiket Online',
+                number: '089511209381',
+                chronology: 'Mengaku panitia resmi penukaran tiket dan meminta transfer biaya administrasi tambahan.',
+                time: '8 menit lalu',
+                hasImage: false
+            },
+            {
+                category: 'Stiker QRIS Palsu',
+                number: 'NMID-9910283712',
+                chronology: 'Stiker QRIS ditempel menimpa barcode kasir asli di area parkir pusat perbelanjaan.',
+                time: '34 menit lalu',
+                hasImage: false
+            }
+        ];
+
+        // =========================================================================
+        // TAB NAVIGATION
+        // =========================================================================
+        function switchTab(tabName) {
+            const tabs = ['beranda', 'cek', 'qris', 'pengaduan'];
+            tabs.forEach(t => {
+                const section = document.getElementById('tab-' + t);
+                const navBtn = document.getElementById('nav-' + t);
+                if (t === tabName) {
+                    section.classList.remove('hidden');
+                    navBtn.classList.remove('text-slate-400');
+                    navBtn.classList.add('text-emerald-400');
+                } else {
+                    section.classList.add('hidden');
+                    navBtn.classList.remove('text-emerald-400');
+                    navBtn.classList.add('text-slate-400');
+                }
+            });
+
+            if (tabName !== 'qris' && cameraStream) {
+                stopQrisCamera();
+            }
+        }
+
+        // =========================================================================
+        // TAB 1: SYSTEM SHIELD TOGGLE & COMMUNITY REVIEWS MODAL
+        // =========================================================================
+        function toggleSystemShield() {
+            isShieldActive = !isShieldActive;
+            const card = document.getElementById('shield-card');
+            const iconWrapper = document.getElementById('shield-icon-wrapper');
+            const mainIcon = document.getElementById('shield-main-icon');
+            const dot = document.getElementById('shield-status-dot');
+            const label = document.getElementById('shield-status-label');
+            const headline = document.getElementById('shield-headline');
+            const subtext = document.getElementById('shield-subtext');
+            const toggleBtn = document.getElementById('shield-toggle-btn');
+            const knob = document.getElementById('shield-toggle-knob');
+
+            if (isShieldActive) {
+                card.className = 'glass-card rounded-3xl p-5 border border-emerald-500/30 transition-all';
+                iconWrapper.className = 'w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shield-glow-active transition-all shrink-0';
+                mainIcon.className = 'fa-solid fa-shield-halved text-3xl';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+                label.className = 'text-xs font-extrabold uppercase tracking-wider text-emerald-400';
+                label.textContent = 'Sistem Terlindungi';
+                headline.textContent = 'Perisai Keamanan AI Aktif';
+                subtext.textContent = 'Memblokir otomatis transfer mencurigakan & QRIS palsu.';
+                toggleBtn.className = 'w-14 h-8 rounded-full bg-emerald-500 p-1 transition-colors duration-300 flex items-center shrink-0 focus:outline-none';
+                knob.classList.add('translate-x-6');
+                showToast('Perisai Keamanan GuardPay diaktifkan.', 'success');
+            } else {
+                card.className = 'glass-card rounded-3xl p-5 border border-crimson-500/40 transition-all';
+                iconWrapper.className = 'w-16 h-16 rounded-2xl bg-crimson-500/15 border border-crimson-500/40 flex items-center justify-center text-crimson-400 shield-glow-inactive transition-all shrink-0';
+                mainIcon.className = 'fa-solid fa-shield-virus text-3xl';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-crimson-500';
+                label.className = 'text-xs font-extrabold uppercase tracking-wider text-crimson-400';
+                label.textContent = 'Proteksi Nonaktif';
+                headline.textContent = 'Perisai Keamanan Dimatikan';
+                subtext.textContent = 'Peringatan penipuan real-time sedang tidak aktif.';
+                toggleBtn.className = 'w-14 h-8 rounded-full bg-crimson-500 p-1 transition-colors duration-300 flex items-center shrink-0 focus:outline-none';
+                knob.classList.remove('translate-x-6');
+                showToast('Perhatian: Perisai perlindungan transaksi dinonaktifkan.', 'danger');
+            }
+        }
+
+        function openCommunityReviewsModal() {
+            document.getElementById('community-modal').classList.remove('hidden');
+        }
+
+        function closeCommunityReviewsModal() {
+            document.getElementById('community-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // UPGRADE GUARDPAY PRO FLOW (STEPS 1 -> 2 -> 2A/2B/2C -> 3)
+        // =========================================================================
+        function formatRupiah(num) {
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
+        function openProUpgradeFlow() {
+            document.getElementById('pro-upgrade-overlay').classList.remove('hidden');
+            showProStep('pro-step-1');
+        }
+
+        function openProSuccessPreview() {
+            document.getElementById('pro-upgrade-overlay').classList.remove('hidden');
+            showProStep('pro-step-3-success');
+        }
+
+        function closeProUpgradeFlow() {
+            document.getElementById('pro-upgrade-overlay').classList.add('hidden');
+        }
+
+        function showProStep(stepId) {
+            const steps = ['pro-step-1', 'pro-step-2', 'pro-step-2a-pin', 'pro-step-2b-va', 'pro-step-2c-ewallet', 'pro-step-3-success'];
+            steps.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === stepId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            document.getElementById('pro-upgrade-overlay').scrollTop = 0;
+        }
+
+        function handleProBackNavigation() {
+            if (!document.getElementById('pro-step-1').classList.contains('hidden')) {
+                closeProUpgradeFlow();
+            } else if (!document.getElementById('pro-step-2').classList.contains('hidden')) {
+                showProStep('pro-step-1');
+            } else if (!document.getElementById('pro-step-3-success').classList.contains('hidden')) {
+                finishProAndReturnHome();
+            } else {
+                showProStep('pro-step-2');
+            }
+        }
+
+        function selectProPackage(months, name, price, durationText) {
+            selectedPackage = { months, name, price, durationText };
+            [1, 6, 12].forEach(m => {
+                const card = document.getElementById('pkg-card-' + m);
+                const radio = document.getElementById('pkg-radio-' + m);
+                if (m === months) {
+                    card.className = 'p-4 rounded-2xl bg-slate-800/80 border-2 border-amber-400 cursor-pointer flex items-center justify-between transition';
+                    radio.className = 'w-5 h-5 rounded-full bg-amber-400 flex items-center justify-center text-navy-950';
+                    radio.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+                } else {
+                    card.className = 'p-4 rounded-2xl bg-slate-800/50 border border-slate-700 cursor-pointer flex items-center justify-between transition hover:border-slate-500';
+                    radio.className = 'w-5 h-5 rounded-full border-2 border-slate-500 flex items-center justify-center text-navy-950';
+                    radio.innerHTML = '';
+                }
+            });
+
+            document.getElementById('pro-pay-btn-amount').textContent = formatRupiah(price);
+        }
+
+        function proceedToPaymentMethods() {
+            const agreed = document.getElementById('pro-terms-checkbox').checked;
+            if (!agreed) {
+                showToast('Silakan centang persetujuan syarat & ketentuan asuransi mitra terlebih dahulu.', 'danger');
+                return;
+            }
+            document.getElementById('payment-summary-label').textContent = `${selectedPackage.name} — ${formatRupiah(selectedPackage.price)}`;
+            showProStep('pro-step-2');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPayMethod = method;
+            ['saldo', 'va', 'ewallet'].forEach(m => {
+                const card = document.getElementById('method-card-' + m);
+                const check = document.getElementById('method-check-' + m);
+                if (m === method) {
+                    card.className = 'p-4 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500 cursor-pointer flex items-center justify-between transition';
+                    check.className = 'w-6 h-6 rounded-full bg-emerald-500 text-navy-950 flex items-center justify-center';
+                    check.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
+                } else {
+                    card.className = 'p-4 rounded-2xl bg-slate-800/60 border border-slate-700 cursor-pointer flex items-center justify-between transition hover:border-slate-500';
+                    check.className = 'w-6 h-6 rounded-full border-2 border-slate-600 flex items-center justify-center';
+                    check.innerHTML = '';
+                }
+            });
+        }
+
+        function openSelectedPaymentExecution() {
+            const formatted = formatRupiah(selectedPackage.price);
+            if (selectedPayMethod === 'saldo') {
+                clearPinDigits();
+                document.getElementById('pin-nominal-text').textContent = formatted;
+                showProStep('pro-step-2a-pin');
+            } else if (selectedPayMethod === 'va') {
+                document.getElementById('va-nominal-display').textContent = formatted;
+                showProStep('pro-step-2b-va');
+            } else {
+                document.getElementById('ew-nominal-display').textContent = formatted;
+                document.getElementById('qris-pro-nominal-label').textContent = formatted;
+                selectEwalletProvider(selectedEwallet);
+                showProStep('pro-step-2c-ewallet');
+            }
+        }
+
+        // PIN Keypad Logic
+        function appendPinDigit(digit) {
+            if (pinCode.length < 6) {
+                pinCode += digit;
+                updatePinDotsUI();
+            }
+        }
+
+        function backspacePinDigit() {
+            if (pinCode.length > 0) {
+                pinCode = pinCode.slice(0, -1);
+                updatePinDotsUI();
+            }
+        }
+
+        function clearPinDigits() {
+            pinCode = '';
+            updatePinDotsUI();
+        }
+
+        function updatePinDotsUI() {
+            for (let i = 0; i < 6; i++) {
+                const dot = document.getElementById('pin-dot-' + i);
+                if (i < pinCode.length) {
+                    dot.className = 'w-4 h-4 rounded-full bg-emerald-400 border-2 border-emerald-400 scale-110 transition-all';
+                } else {
+                    dot.className = 'w-4 h-4 rounded-full border-2 border-slate-600 transition-all';
+                }
+            }
+            const btn = document.getElementById('pin-confirm-btn');
+            if (pinCode.length === 6) {
+                btn.disabled = false;
+                btn.className = 'w-full py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition';
+                btn.textContent = 'Konfirmasi & Bayar Sekarang';
+            } else {
+                btn.disabled = true;
+                btn.className = 'w-full py-4 rounded-full bg-slate-800 text-slate-500 font-extrabold text-sm transition';
+                btn.textContent = 'Konfirmasi PIN (6 Digit)';
+            }
+        }
+
+        function copyVaNumber() {
+            const va = document.getElementById('va-number-display').textContent;
+            const temp = document.createElement('textarea');
+            temp.value = va;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Nomor Virtual Account ' + va + ' berhasil disalin!', 'success');
+        }
+
+        // E-Wallet & Realistic QRIS Generator
+        function selectEwalletProvider(provider) {
+            selectedEwallet = provider;
+            const providers = ['ShopeePay', 'OVO', 'DANA', 'LinkAja', 'QRIS'];
+            providers.forEach(p => {
+                const btn = document.getElementById('ew-btn-' + p);
+                if (p === provider) {
+                    btn.className = p === 'QRIS'
+                        ? 'col-span-2 sm:col-span-2 p-3 rounded-2xl bg-amber-400/20 border-2 border-amber-400 text-xs font-extrabold text-amber-300 transition flex items-center justify-center space-x-1.5'
+                        : 'p-3 rounded-2xl bg-emerald-500/20 border-2 border-emerald-500 text-xs font-extrabold text-white transition';
+                } else {
+                    btn.className = p === 'QRIS'
+                        ? 'col-span-2 sm:col-span-2 p-3 rounded-2xl bg-slate-800/70 border border-slate-700 text-xs font-extrabold text-amber-300 transition flex items-center justify-center space-x-1.5'
+                        : 'p-3 rounded-2xl bg-slate-800/70 border border-slate-700 text-xs font-extrabold text-slate-300 transition';
+                }
+            });
+
+            const stdPanel = document.getElementById('ewallet-standard-panel');
+            const qrisPanel = document.getElementById('ewallet-qris-panel');
+            const payBtn = document.getElementById('ew-final-pay-btn');
+
+            if (provider === 'QRIS') {
+                stdPanel.classList.add('hidden');
+                qrisPanel.classList.remove('hidden');
+                payBtn.textContent = 'Saya Sudah Bayar';
+                renderRealisticQrisCanvas(selectedPackage.price);
+            } else {
+                qrisPanel.classList.add('hidden');
+                stdPanel.classList.remove('hidden');
+                document.getElementById('ew-selected-name').textContent = provider;
+                payBtn.textContent = 'Bayar Sekarang via ' + provider;
+            }
+        }
+
+        function renderRealisticQrisCanvas(priceAmount) {
+            const canvas = document.getElementById('pro-qris-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const modules = 33; // High-density QR matrix
+            const margin = 12;
+            const cellSize = (size - margin * 2) / modules;
+
+            // White background
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, size, size);
+
+            // Deterministic pseudo-random matrix seeded by priceAmount
+            let seed = priceAmount * 137 + 20261126;
+            function nextRand() {
+                seed = (seed * 1664525 + 1013904223) % 4294967296;
+                return (seed / 4294967296) > 0.48;
+            }
+
+            // Fill data modules
+            ctx.fillStyle = '#0F172A';
+            for (let r = 0; r < modules; r++) {
+                for (let c = 0; c < modules; c++) {
+                    // Skip finder pattern areas (top-left, top-right, bottom-left)
+                    const inTopLeft = r < 8 && c < 8;
+                    const inTopRight = r < 8 && c >= modules - 8;
+                    const inBottomLeft = r >= modules - 8 && c < 8;
+                    // Skip center logo area
+                    const inCenter = r >= 13 && r <= 19 && c >= 12 && c <= 20;
+
+                    if (inTopLeft || inTopRight || inBottomLeft || inCenter) continue;
+
+                    // Timing patterns on row 6 and col 6
+                    if (r === 6 || c === 6) {
+                        if ((r + c) % 2 === 0) {
+                            ctx.fillRect(margin + c * cellSize, margin + r * cellSize, cellSize, cellSize);
+                        }
+                        continue;
+                    }
+
+                    if (nextRand()) {
+                        ctx.fillRect(margin + c * cellSize, margin + r * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+
+            // Draw Alignment Pattern (bottom-right)
+            function drawAlignment(startR, startC) {
+                ctx.fillStyle = '#0F172A';
+                ctx.fillRect(margin + startC * cellSize, margin + startR * cellSize, 5 * cellSize, 5 * cellSize);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(margin + (startC + 1) * cellSize, margin + (startR + 1) * cellSize, 3 * cellSize, 3 * cellSize);
+                ctx.fillStyle = '#0F172A';
+                ctx.fillRect(margin + (startC + 2) * cellSize, margin + (startR + 2) * cellSize, cellSize, cellSize);
+            }
+            drawAlignment(modules - 9, modules - 9);
+
+            // Draw 3 Finder Patterns (7x7 outer, 5x5 white, 3x3 inner)
+            function drawFinder(startR, startC) {
+                ctx.fillStyle = '#0F172A';
+                ctx.fillRect(margin + startC * cellSize, margin + startR * cellSize, 7 * cellSize, 7 * cellSize);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(margin + (startC + 1) * cellSize, margin + (startR + 1) * cellSize, 5 * cellSize, 5 * cellSize);
+                ctx.fillStyle = '#0F172A';
+                ctx.fillRect(margin + (startC + 2) * cellSize, margin + (startR + 2) * cellSize, 3 * cellSize, 3 * cellSize);
+            }
+            drawFinder(0, 0);
+            drawFinder(0, modules - 7);
+            drawFinder(modules - 7, 0);
+
+            // Center QRIS Emblem Badge
+            const badgeW = 9 * cellSize;
+            const badgeH = 5 * cellSize;
+            const badgeX = (size - badgeW) / 2;
+            const badgeY = (size - badgeH) / 2;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(badgeX - 2, badgeY - 2, badgeW + 4, badgeH + 4);
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('QRIS', size / 2, size / 2 + 0.5);
+        }
+
+        function downloadProQrisPng() {
+            const qrCanvas = document.getElementById('pro-qris-canvas');
+            if (!qrCanvas) return;
+
+            // Create clean export canvas with header & nominal
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = 320;
+            exportCanvas.height = 390;
+            const ctx = exportCanvas.getContext('2d');
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('QRIS GUARDPAY PRO', 160, 36);
+
+            ctx.fillStyle = '#059669';
+            ctx.font = '700 16px sans-serif';
+            ctx.fillText(formatRupiah(selectedPackage.price), 160, 62);
+
+            ctx.drawImage(qrCanvas, 50, 80, 220, 220);
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 11px sans-serif';
+            ctx.fillText('NMID: ID1026008891234', 160, 325);
+            ctx.fillText('Scan via m-Banking atau E-Wallet', 160, 345);
+
+            const link = document.createElement('a');
+            link.download = `QRIS-GuardPay-Pro-${selectedPackage.price}.png`;
+            link.href = exportCanvas.toDataURL('image/png');
+            link.click();
+            showToast('Barcode QRIS berhasil diunduh ke perangkat Anda!', 'success');
+        }
+
+        function completeProActivation() {
+            isProSubscribed = true;
+            document.getElementById('pro-success-validity').textContent = `Perlindungan Berlaku ${selectedPackage.durationText} • Jaminan s.d Rp 5.000.000`;
+            showProStep('pro-step-3-success');
+        }
+
+        function finishProAndReturnHome() {
+            closeProUpgradeFlow();
+            switchTab('beranda');
+
+            // Update Header & Home Banner to PRO ACTIVE
+            const headerLogo = document.getElementById('header-logo-box');
+            const sdkBadge = document.getElementById('sdk-status-badge');
+            headerLogo.className = 'w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-navy-950 shadow-lg shadow-amber-500/30 transition-all';
+            sdkBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-amber-400 text-navy-950 border border-amber-300';
+            sdkBadge.textContent = 'PRO ACTIVE';
+
+            document.getElementById('pro-promo-banner').classList.add('hidden');
+            document.getElementById('pro-active-banner').classList.remove('hidden');
+            document.getElementById('pro-banner-expiry').textContent = `Perlindungan aktif (${selectedPackage.name}) • Jaminan s.d Rp 5.000.000`;
+
+            showToast('Selamat! GuardPay Pro + Asuransi telah aktif.', 'success');
+        }
+
+        // =========================================================================
+        // TAB 2: CEK NOMOR & REKENING (CLEAN UI + EXACT HIDDEN VALIDATION RULES)
+        // =========================================================================
+        function setLookupMode(mode) {
+            lookupMode = mode;
+            const rekBtn = document.getElementById('subtab-rekening-btn');
+            const telBtn = document.getElementById('subtab-telepon-btn');
+            const bankWrapper = document.getElementById('bank-selector-wrapper');
+            const phoneWrapper = document.getElementById('phone-selector-wrapper');
+            const inputLabel = document.getElementById('lookup-input-label');
+            const inputField = document.getElementById('lookup-number-input');
+
+            clearLookupField();
+
+            if (mode === 'rekening') {
+                rekBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-navy-950 transition';
+                telBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+                bankWrapper.classList.remove('hidden');
+                phoneWrapper.classList.add('hidden');
+                inputLabel.textContent = 'Masukkan Nomor Rekening:';
+                inputField.placeholder = 'Masukkan nomor rekening tujuan...';
+            } else {
+                telBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-navy-950 transition';
+                rekBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+                bankWrapper.classList.add('hidden');
+                phoneWrapper.classList.remove('hidden');
+                inputLabel.textContent = 'Masukkan Nomor Telepon / e-Wallet:';
+                inputField.placeholder = 'Masukkan nomor telepon atau akun e-Wallet...';
+            }
+        }
+
+        function onLookupInputChange() {
+            const input = document.getElementById('lookup-number-input');
+            const digitsOnly = input.value.replace(/\D/g, '');
+            input.value = digitsOnly;
+            document.getElementById('lookup-digit-badge').textContent = digitsOnly.length + ' digit';
+
+            const clearBtn = document.getElementById('lookup-clear-btn');
+            if (digitsOnly.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        function clearLookupField() {
+            document.getElementById('lookup-number-input').value = '';
+            document.getElementById('lookup-digit-badge').textContent = '0 digit';
+            document.getElementById('lookup-clear-btn').classList.add('hidden');
+            document.getElementById('lookup-result-area').classList.add('hidden');
+        }
+
+        function runNumberVerification() {
+            const rawVal = document.getElementById('lookup-number-input').value.replace(/\D/g, '');
+            if (!rawVal) {
+                showToast('Masukkan nomor rekening atau nomor telepon terlebih dahulu.', 'danger');
+                return;
+            }
+
+            lastCheckedNumber = rawVal;
+            let isValid = false;
+            let providerLabel = '';
+
+            if (lookupMode === 'telepon') {
+                providerLabel = document.getElementById('lookup-phone-select').value;
+                // Valid ONLY if starts with '08' and length between 10 and 14 digits
+                isValid = rawVal.startsWith('08') && rawVal.length >= 10 && rawVal.length <= 14;
+            } else {
+                const bank = document.getElementById('lookup-bank-select').value;
+                providerLabel = 'Bank ' + bank;
+                if (bank === 'BCA') {
+                    isValid = rawVal.length === 10;
+                } else if (bank === 'BRI') {
+                    isValid = rawVal.length === 15;
+                } else if (bank === 'Mandiri') {
+                    isValid = rawVal.length === 13;
+                } else if (bank === 'BNI') {
+                    isValid = rawVal.length === 10;
+                }
+            }
+
+            const resultArea = document.getElementById('lookup-result-area');
+            const validCard = document.getElementById('lookup-valid-card');
+            const fraudCard = document.getElementById('lookup-fraud-card');
+
+            resultArea.classList.remove('hidden');
+
+            if (isValid) {
+                fraudCard.classList.add('hidden');
+                validCard.classList.remove('hidden');
+                document.getElementById('valid-result-number').textContent = rawVal;
+                document.getElementById('valid-result-provider').textContent = `${providerLabel} • Terverifikasi Sistem Perbankan`;
+            } else {
+                validCard.classList.add('hidden');
+                fraudCard.classList.remove('hidden');
+                document.getElementById('fraud-result-number').textContent = rawVal;
+                document.getElementById('fraud-result-provider').textContent = `${providerLabel} • Daftar Hitam Komunitas`;
+            }
+        }
+
+        function jumpToReportWithNumber() {
+            switchTab('pengaduan');
+            document.getElementById('report-target-number').value = lastCheckedNumber;
+            showToast('Nomor terlapor otomatis diisi ke formulir pengaduan.', 'danger');
+        }
+
+        // =========================================================================
+        // TAB 3: PINDAI QRIS AMAN (LIVE CAMERA + REAL jsQR DECODER)
+        // =========================================================================
+        async function toggleQrisCamera() {
+            if (cameraStream) {
+                stopQrisCamera();
+                return;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                const video = document.getElementById('qris-video');
+                video.srcObject = cameraStream;
+                video.classList.remove('hidden');
+                document.getElementById('qris-uploaded-preview').classList.add('hidden');
+                document.getElementById('qris-camera-placeholder').classList.add('hidden');
+                document.getElementById('qris-laser').classList.remove('hidden');
+                document.getElementById('capture-frame-btn').classList.remove('hidden');
+                document.getElementById('toggle-camera-label').textContent = 'Matikan Kamera';
+                showToast('Kamera pemindai aktif. Arahkan ke kode QRIS lalu tekan tombol foto.', 'success');
+            } catch (err) {
+                showToast('Izin kamera tidak tersedia. Gunakan tombol "Unggah Foto QRIS / Barcode".', 'danger');
+            }
+        }
+
+        function stopQrisCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('qris-video');
+            video.classList.add('hidden');
+            document.getElementById('qris-laser').classList.add('hidden');
+            document.getElementById('capture-frame-btn').classList.add('hidden');
+            document.getElementById('qris-camera-placeholder').classList.remove('hidden');
+            document.getElementById('toggle-camera-label').textContent = 'Nyalakan Kamera';
+        }
+
+        function captureAndAnalyzeCameraFrame() {
+            const video = document.getElementById('qris-video');
+            if (!video || video.readyState < 2) {
+                showToast('Menunggu kamera siap mengambil gambar...', 'danger');
+                return;
+            }
+
+            const canvas = document.getElementById('qris-scan-canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Freeze captured photo preview
+            const previewImg = document.getElementById('qris-uploaded-preview');
+            previewImg.src = canvas.toDataURL('image/png');
+            previewImg.classList.remove('hidden');
+            stopQrisCamera();
+            document.getElementById('qris-camera-placeholder').classList.add('hidden');
+
+            analyzeCanvasWithJsQR(canvas);
+        }
+
+        function handleQrisFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (cameraStream) {
+                stopQrisCamera();
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const previewImg = document.getElementById('qris-uploaded-preview');
+                    previewImg.src = e.target.result;
+                    previewImg.classList.remove('hidden');
+                    document.getElementById('qris-camera-placeholder').classList.add('hidden');
+
+                    const canvas = document.getElementById('qris-scan-canvas');
+                    const maxDim = 800;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    analyzeCanvasWithJsQR(canvas);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function analyzeCanvasWithJsQR(canvas) {
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+            let detectedQr = null;
+            if (typeof jsQR !== 'undefined') {
+                detectedQr = jsQR(imageData.data, imageData.width, imageData.height, {
+                    inversionAttempts: 'attemptBoth'
+                });
+            }
+
+            // ONLY valid square QR code is marked safe; non-QR photos / 1D barcodes trigger Fraud Alert
+            if (detectedQr && detectedQr.data) {
+                renderQrisVerificationResult(true, detectedQr.data);
+                showToast('QR Code valid terdeteksi! Merchant terverifikasi aman.', 'success');
+            } else {
+                renderQrisVerificationResult(false, '');
+                showToast('Peringatan: Gambar bukan standar QRIS kotak yang sah!', 'danger');
+            }
+        }
+
+        function renderQrisVerificationResult(isValidQr, decodedData) {
+            const card = document.getElementById('qris-result-card');
+            const iconBox = document.getElementById('qris-merchant-icon-box');
+            const icon = document.getElementById('qris-merchant-icon');
+            const badge = document.getElementById('qris-auth-badge');
+            const nameEl = document.getElementById('qris-merchant-name');
+            const nmidEl = document.getElementById('qris-merchant-nmid');
+            const gpsBadge = document.getElementById('qris-gps-badge');
+            const addressEl = document.getElementById('qris-merchant-address');
+            const mapPing = document.getElementById('qris-map-ping');
+            const mapMarker = document.getElementById('qris-map-marker');
+            const mapCoord = document.getElementById('qris-map-coord');
+            const banner = document.getElementById('qris-status-banner');
+            const statusIcon = document.getElementById('qris-status-icon');
+            const statusTitle = document.getElementById('qris-status-title');
+            const statusDesc = document.getElementById('qris-status-desc');
+            const reportBtn = document.getElementById('qris-fraud-report-btn');
+
+            if (isValidQr) {
+                card.className = 'glass-card rounded-3xl p-5 border border-emerald-500/40 space-y-4';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0';
+                icon.className = 'fa-solid fa-store text-xl';
+                badge.className = 'px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>Pedagang Terverifikasi / Verified Merchant';
+                nameEl.textContent = 'Toko Sembako Jaya';
+                nmidEl.textContent = 'NMID: ID1022189920192';
+                gpsBadge.className = 'text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30';
+                gpsBadge.textContent = 'Jarak 5m dari lokasi Anda';
+                addressEl.textContent = 'Jl. Slamet Riyadi No. 142, Surakarta, Jawa Tengah';
+                mapPing.className = 'w-8 h-8 rounded-full bg-emerald-500/25 flex items-center justify-center animate-ping absolute';
+                mapMarker.className = 'relative z-10 w-8 h-8 rounded-full bg-emerald-500 text-navy-950 flex items-center justify-center shadow-lg';
+                mapCoord.textContent = 'GPS: -7.5666, 110.8166 • Radius Cocok';
+                banner.className = 'bg-emerald-500/20 border border-emerald-500/40 rounded-2xl p-3.5 flex items-center space-x-3';
+                statusIcon.className = 'fa-solid fa-shield-check text-emerald-400 text-2xl shrink-0';
+                statusTitle.className = 'font-extrabold text-emerald-300 text-xs sm:text-sm uppercase tracking-wide';
+                statusTitle.textContent = 'AMAN UNTUK BERTRANSAKSI';
+                statusDesc.textContent = 'Stiker QRIS sah, lokasi fisik sesuai, dan terdaftar tanpa manipulasi URL.';
+                reportBtn.classList.add('hidden');
+            } else {
+                card.className = 'glass-card rounded-3xl p-5 border border-crimson-500/60 space-y-4';
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-crimson-500/20 border border-crimson-500/50 flex items-center justify-center text-crimson-400 shrink-0';
+                icon.className = 'fa-solid fa-triangle-exclamation text-xl';
+                badge.className = 'px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-crimson-500 text-white';
+                badge.innerHTML = '<i class="fa-solid fa-ban mr-1"></i>KODE TIDAK VALID / TERINDIKASI PALSU';
+                nameEl.textContent = 'Objek Bukan QRIS Resmi';
+                nmidEl.textContent = 'NMID: Tidak Terdaftar di Bank Indonesia';
+                gpsBadge.className = 'text-[10px] font-bold text-crimson-300 bg-crimson-500/20 px-2 py-0.5 rounded-full border border-crimson-500/40';
+                gpsBadge.textContent = 'Selisih Lokasi > 850 km';
+                addressEl.textContent = 'Lokasi Merchant Tidak Terverifikasi (Anomali Geofence)';
+                mapPing.className = 'w-8 h-8 rounded-full bg-crimson-500/30 flex items-center justify-center animate-ping absolute';
+                mapMarker.className = 'relative z-10 w-8 h-8 rounded-full bg-crimson-500 text-white flex items-center justify-center shadow-lg';
+                mapCoord.textContent = 'GPS Tidak Cocok • Peringatan Manipulasi';
+                banner.className = 'bg-crimson-500/20 border border-crimson-500/50 rounded-2xl p-3.5 flex items-center space-x-3';
+                statusIcon.className = 'fa-solid fa-circle-exclamation text-crimson-400 text-2xl shrink-0';
+                statusTitle.className = 'font-extrabold text-crimson-300 text-xs sm:text-sm uppercase tracking-wide';
+                statusTitle.textContent = 'PERINGATAN PENIPUAN / QRIS TIDAK VALID';
+                statusDesc.textContent = 'Kode yang dipindai bukan matriks QRIS kotak yang sah atau merupakan barcode garis palsu. Jangan lanjutkan pembayaran!';
+                reportBtn.classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // TAB 4: PUSAT PENGADUAN KOMUNITAS (CUSTOM CATEGORY & REAL IMAGE UPLOAD)
+        // =========================================================================
+        function handleReportCategoryChange() {
+            const cat = document.getElementById('report-category').value;
+            const customBox = document.getElementById('custom-category-box');
+            if (cat === 'Lainnya') {
+                customBox.classList.remove('hidden');
+            } else {
+                customBox.classList.add('hidden');
+            }
+        }
+
+        function previewEvidenceImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('evidence-preview-img');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                document.getElementById('evidence-upload-prompt').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function jumpToReportWithCategory(catName) {
+            switchTab('pengaduan');
+            const select = document.getElementById('report-category');
+            select.value = catName;
+            handleReportCategoryChange();
+        }
+
+        function submitFraudReport(event) {
+            event.preventDefault();
+            let category = document.getElementById('report-category').value;
+            if (category === 'Lainnya') {
+                const customVal = document.getElementById('custom-category-input').value.trim();
+                category = customVal || 'Modus Penipuan Lainnya';
+            }
+
+            const targetNum = document.getElementById('report-target-number').value.trim();
+            const chronology = document.getElementById('report-chronology').value.trim();
+            const previewImg = document.getElementById('evidence-preview-img');
+            const hasImage = !previewImg.classList.contains('hidden') && previewImg.src;
+
+            initialReports.unshift({
+                category,
+                number: targetNum,
+                chronology,
+                time: 'Baru saja',
+                hasImage,
+                imageSrc: hasImage ? previewImg.src : ''
+            });
+
+            renderCommunityReportsList();
+
+            // Reset Form
+            document.getElementById('report-target-number').value = '';
+            document.getElementById('report-chronology').value = '';
+            document.getElementById('custom-category-input').value = '';
+            document.getElementById('evidence-file-input').value = '';
+            previewImg.classList.add('hidden');
+            previewImg.src = '';
+            document.getElementById('evidence-upload-prompt').classList.remove('hidden');
+
+            showToast('Laporan penipuan berhasil dikirim ke database komunitas GuardPay!', 'success');
+        }
+
+        function renderCommunityReportsList() {
+            const listEl = document.getElementById('community-reports-list');
+            const countEl = document.getElementById('community-report-count');
+            countEl.textContent = (143 + initialReports.length) + ' Laporan';
+
+            listEl.innerHTML = initialReports.map(item => `
+                <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-crimson-500/20 text-crimson-300 font-bold text-[10px]">
+                            ${item.category}
+                        </span>
+                        <span class="text-[10px] text-slate-400">${item.time}</span>
+                    </div>
+                    <p class="font-mono font-bold text-white">Terlapor: ${item.number}</p>
+                    <p class="text-slate-300 leading-relaxed">${item.chronology}</p>
+                    ${item.hasImage ? `<img src="${item.imageSrc}" class="max-h-28 rounded-xl border border-slate-700 object-cover" alt="Bukti Laporan">` : ''}
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // TOAST NOTIFICATION HELPER
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            msg.textContent = message;
+            if (type === 'danger') {
+                box.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-2xl bg-slate-900/95 border border-crimson-500/60 text-xs sm:text-sm font-semibold text-white shadow-2xl flex items-center space-x-2.5';
+                icon.className = 'fa-solid fa-triangle-exclamation text-crimson-400 text-base';
+            } else {
+                box.className = 'fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-2xl bg-slate-900/95 border border-emerald-500/50 text-xs sm:text-sm font-semibold text-white shadow-2xl flex items-center space-x-2.5';
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            }
+
+            box.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3400);
+        }
+
+        // Initialize Initial Community Feed
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCommunityReportsList();
+        });
+    </script>
+</body>
+</html>
